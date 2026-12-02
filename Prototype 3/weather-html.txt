@@ -1,0 +1,87 @@
+<div id = "search-container">
+    <input type = "text" id="search-bar" placeholder = "Enter city name" aria-label = "City name">
+    <button id = "search-button" aria-label = "Search weather">Search</button>
+</div>
+
+<h1 id = "city-name">In Malabe</h1>
+<p id = "myParagraph">Please wait...</p>
+<p id = "loading" style = "display: none;">Loading...</p> <!-- Hide loading by default -->
+<div id = "weather-details" style = "display: none;"> <!-- Hide weather details by default -->
+    <p id = "humidity"></p>
+    <p id = "wind-speed"></p>
+    <p id = "pressure"></p>
+</div>
+
+<script>
+    const apiKey='f9a753bb438dd6951fa750affe06a93d';
+
+    //Function to fetch & display weather data
+    function fetchWeather(city){
+        const cachedData=localStorage.getItem(encodeURIComponent(city)); //Encode city name 
+        const now=new Date().getTime();
+        const cacheExpiry=60 *60* 1000; //1 hour in milliseconds
+
+        //Check if cached data exists 
+        if (cachedData){
+            const{timestamp,data }=JSON.parse(cachedData);
+            if (now-timestamp<cacheExpiry){
+                //Use cached data
+                displayWeatherData(data) ;
+                return ;
+            }
+        }
+
+        //Show loading
+        document.getElementById("loading").style.display="block";
+
+        //Fetch new data 
+        fetch ( `https://api.openweathermap.org/data/2.5/weather?q=${ city }&appid=${ apiKey }&units=metric` )
+            .then(response=>{
+                if(!response.ok){
+                    throw new Error( 'City not found' ) ;
+                }
+                return response.json() ;
+            })
+            .then( response=>{
+                //Hide loading
+                document.getElementById( "loading" ) .style.display ="none" ;
+                //Store new data in localStorage
+                const weatherData={
+                    timestamp:now,
+                    data:response
+                } ;
+                localStorage.setItem(encodeURIComponent(city),JSON.stringify(weatherData));//Encode city name 
+                displayWeatherData( response ) ;
+            })
+            .catch(err=>{
+                console.error( err ) ;
+                document.getElementById( "loading" ).style.display ="none" ;
+                document.getElementById( "myParagraph" ).innerText ='Failed to load weather data. Error:'+err.message;
+                document.getElementById( "myParagraph" ).style.display ="block" ;
+            });
+    }
+
+    //Function to display weather
+    function displayWeatherData(response) {
+        document.getElementById(" city-name ").innerText =`In ${ response.name }` ;
+        document.getElementById(" myParagraph ").innerText =`${ response.weather[0].description } - ${ response.main.temp }°C`; //Corrected ID 
+        document.getElementById(" humidity ").innerText =`Humidity:${response.main.humidity} %` ;
+        document.getElementById(" wind-speed ").innerText =`Wind Speed:${response.wind.speed}m/s` ;
+        document.getElementById(" pressure ").innerText =`Pressure:${response.main.pressure}hPa`;
+
+        //Show hidden elements
+        document.getElementById(" city-name ").style.display ="block" ;
+        document.getElementById(" myParagraph ").style.display ="block" ;
+        document.getElementById(" weather-details ").style.display ="block" ;
+    }
+
+    //Event listener for search button
+    document.getElementById(" search-button ").addEventListener(" click ",() => {
+        const city=document.getElementById("search-bar").value;
+        if (city){
+            fetchWeather( city ) ;
+        } else{
+            alert( 'Please enter a city name' ) ;
+        }
+    });
+</script>

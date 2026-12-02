@@ -1,0 +1,47 @@
+Current climate in Malabe: <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+  <link rel="stylesheet" href="style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather app</title>
+    <style>
+        body {
+          background-image: url('vecteezy_ai-generated-nature-landscapes-background_36226450.jpg');
+          background-repeat: no-repeat;
+          background-size: cover;
+          background-position: center;
+          background-attachment: fixed;
+        }
+        </style>
+		<h1 style="text-align:center; font-size:40px;">***WEATHER DETAIL***</h1>
+</head>
+<body>
+	<h1 style="text-align: center;">In Malabe</h1>
+	<p id="myParagraph" style="text-align: center;">Please wait...</p>
+	<script>
+        // Fetch Wolverhampton weather data from API
+        fetch('https://api.openweathermap.org/data/2.5/weather?q=Malabe&appid=f9a753bb438dd6951fa750affe06a93d&units=metric')
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+            return response.json();
+        })
+        .then(response => {
+            // Log API response
+            console.log(response);
+
+            // Update paragraph with weather description
+            document.getElementById("myParagraph").innerHTML = response.weather[0].description + " - " + response.main.temp + "°C";
+        })
+        .catch(err => {
+            console.log(err);
+            // Show error message to users
+            document.getElementById("myParagraph").innerHTML = 'Failed to load weather data. Error: ' + err.message;
+        });
+    </script>
+
+	</script>
+  </body>
+</html>

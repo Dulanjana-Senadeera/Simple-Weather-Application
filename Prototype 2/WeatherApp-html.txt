@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang= "en">
+<head>
+    <meta charset= "UTF-8">
+    <meta name= "viewport" content="width=device-width,initial-scale=1.0">
+    <title>**Weather App**</title>
+    <style>
+        body{
+            background-image:url('vecteezy_ai-generated-nature-landscapes-background_36226390.jpg');
+            background-repeat:no-repeat;
+            background-size:cover;
+            background-position:center;
+            background-attachment:fixed;
+        }
+        h1{
+            text-align:center;
+            font-size:40px;
+        }
+        #search-container{
+            text-align:center;
+            margin:20px;
+        }
+        #search-bar{
+            padding:10px;
+            font-size:16px;
+            width:250px;
+        }
+        #search-button{
+            padding:10px;
+            font-size:16px;
+        }
+        #weather-details{
+            text-align:center;
+            font-size:20px;
+            margin-top:20px;
+            display:none;
+        }
+        #city-name{
+            text-align:center;
+            display:none;
+        }
+        #myParagraph{
+            text-align:center;
+            font-size:20px;
+            margin-top:20px;
+            display:none;
+        }
+    </style>
+</head>
+<body>
+    <h1>***WEATHER DETAIL***</h1>
+
+    <div id=" search-container">
+        <input type= "text" id= "search-bar" placeholder= "Enter city name">
+        <button id= "search-button ">Search</button>
+    </div>
+
+    <h1 id= "city-name">In Malabe</h1>
+    <p id= "myParagraph">Please wait...</p>
+    <div id= "weather-details">
+        <p id= "humidity"></p>
+        <p id= "wind-speed"></p>
+        <p id= "pressure"></p>
+    </div>
+
+    <script>
+        //Function to fetch & display weather data
+        function fetchWeather(city){
+            fetch(`weatherapp-php.php?city=${city}`)
+                .then(response =>response.json())
+                .then(data =>{
+                    if (data){
+                        document.getElementById("city-name").innerText =`In ${data.city_name}`;
+                        document.getElementById("myParagraph").innerText =`Temperature:${data.temperature}°C`;
+                        document.getElementById("humidity").innerText =`Humidity:${data.humidity}%`;
+                        document.getElementById("wind-speed").innerText =`Wind Speed:${data.wind_speed}m/s`;
+                        document.getElementById("pressure").innerText =`Pressure:${data.pressure}hPa`;
+
+                        // Show hidden elements
+                        document.getElementById("city-name").style.display="block";
+                        document.getElementById("myParagraph").style.display="block";
+                        document.getElementById("weather-details").style.display="block";
+                    } else{
+                        document.getElementById("myParagraph").innerText='City not found or data unavailable.';
+                        document.getElementById("myParagraph").style.display="block";
+                    }
+                })
+                .catch(err =>{
+                    console.error(err );
+                    document.getElementById("myParagraph").innerText='Failed to load weather data.Error:'+ err.message;
+                    document.getElementById("myParagraph").style.display="block";
+                });
+        }
+
+        //Add event listener for search button
+        document.getElementById("search-button").addEventListener("click",()=>{
+            const city=document.getElementById("search-bar").value;
+            if (city){
+                fetchWeather(city );
+            }else{
+                alert('Enter a city name');
+            }
+        });
+    </script>
+</body>
+</html>
